@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opportunity Bot — Win Big Bids</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0A0806;
+  --gold: #B8952A;
+  --gold-light: #D4AF5A;
+  --red: #C41A1A;
+  --green: #2E6B0E;
+  --amber: #A86200;
+  --cream: #F8F5EE;
+  --parchment: #EDE8DC;
+  --border: rgba(184,149,42,0.25);
+  --card-bg: #FFFFFF;
+  --muted: #8A8070;
+  --green-bg: #EBF5E1;
+  --amber-bg: #FDF0D5;
+  --red-bg: #FBE8E8;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--cream);
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(184,149,42,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(196,26,26,0.05) 0%, transparent 60%);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:40px 20px 60px;
+}
+
+.wrap { width:100%; max-width:620px; }
+
+/* ── HEADER ── */
+.hdr { text-align:center; margin-bottom:32px; }
+.hdr-eyebrow { font-size:10px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+.hdr h1 { font-family:'DM Serif Display',serif; font-size:2.2rem; color:var(--black); line-height:1.1; }
+.hdr h1 em { font-style:italic; color:var(--gold); }
+.hdr-sub { font-size:0.8rem; color:var(--muted); margin-top:8px; line-height:1.6; }
+.hdr-rule { width:60px; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:16px auto 0; }
+
+/* ── CARD ── */
+.card {
+  background:var(--card-bg);
+  border-radius:20px;
+  border:1px solid var(--border);
+  box-shadow:0 2px 40px rgba(10,8,6,0.09), 0 0 0 1px rgba(255,255,255,0.7) inset;
+  overflow:hidden;
+  position:relative;
+}
+.card-stripe { height:3px; background:linear-gradient(90deg, var(--red) 0%, var(--gold) 50%, var(--red) 100%); }
+.card-body { padding:32px; display:flex; flex-direction:column; gap:24px; }
+
+/* ── SECTION LABELS ── */
+.sec-label {
+  font-size:10px; font-weight:600; letter-spacing:0.14em;
+  text-transform:uppercase; color:var(--gold); margin-bottom:10px;
+  display:flex; align-items:center; gap:8px;
+}
+.sec-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ── ID FIELD ── */
+.id-field {
+  width:100%; border:1.5px solid var(--parchment); border-radius:10px;
+  padding:11px 14px; font-family:'DM Sans',sans-serif; font-size:0.82rem;
+  color:var(--black); background:#FDFCF9; outline:none; transition:border 0.2s;
+}
+.id-field:focus { border-color:var(--gold); }
+.id-field::placeholder { color:#C0B8A8; }
+
+/* ── UPLOAD ZONES ── */
+.upload-zone {
+  border:1.5px dashed rgba(184,149,42,0.35); border-radius:12px;
+  padding:20px 16px; text-align:center; cursor:pointer;
+  transition:all 0.2s; background:#FDFCF9; position:relative;
+}
+.upload-zone:hover { border-color:var(--gold); background:#FBF7EF; }
+.upload-zone.has-file { border-color:var(--green); background:#F2F9EB; border-style:solid; }
+.upload-zone.dragging { border-color:var(--gold-light); background:#FBF7EF; transform:scale(1.01); }
+.upload-icon { font-size:24px; margin-bottom:6px; }
+.upload-label { font-size:0.82rem; font-weight:600; color:var(--black); margin-bottom:3px; }
+.upload-sub { font-size:0.7rem; color:var(--muted); }
+.upload-sub b { color:var(--gold); }
+.upload-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.file-name { font-size:0.72rem; color:var(--green); font-weight:600; margin-top:6px; }
+
+/* ── OR DIVIDER ── */
+.or-row { display:flex; align-items:center; gap:10px; margin:10px 0; }
+.or-line { flex:1; height:1px; background:var(--parchment); }
+.or-text { font-size:10px; color:#C0B8A8; font-weight:600; letter-spacing:0.1em; }
+
+/* ── TEXTAREA ── */
+.paste-area {
+  width:100%; border:1.5px solid var(--parchment); border-radius:10px;
+  padding:12px 14px; font-family:'DM Sans',sans-serif; font-size:0.8rem;
+  color:var(--black); background:#FDFCF9; resize:vertical; min-height:90px;
+  outline:none; transition:border 0.2s;
+}
+.paste-area:focus { border-color:var(--gold); }
+.paste-area::placeholder { color:#C0B8A8; }
+
+/* ── REGISTRY SECTION ── */
+.registry-info {
+  background:var(--parchment); border-radius:10px; padding:14px 16px;
+  font-size:0.75rem; color:var(--muted); line-height:1.6;
+  border:1px solid var(--border);
+}
+.registry-info b { color:var(--black); }
+
+/* ── ANALYZE BUTTON ── */
+.analyze-btn {
+  width:100%; padding:15px; background:var(--black); border:none;
+  border-radius:12px; color:#fff; font-family:'DM Sans',sans-serif;
+  font-size:0.82rem; font-weight:600; letter-spacing:0.12em;
+  text-transform:uppercase; cursor:pointer; transition:all 0.2s;
+}
+.analyze-btn:hover:not(:disabled) { background:#2a2218; transform:translateY(-1px); box-shadow:0 8px 24px rgba(10,8,6,0.25); }
+.analyze-btn:disabled { opacity:0.45; cursor:not-allowed; transform:none; }
+.analyze-btn.loading { background:var(--gold); }
+.api-note { font-size:0.65rem; color:#C0B8A8; text-align:center; margin-top:-12px; }
+
+/* ── ERROR ── */
+.error-box { background:var(--red-bg); border:1px solid rgba(196,26,26,0.25); border-radius:10px; padding:13px 15px; font-size:0.78rem; color:var(--red); display:none; }
+.error-box.show { display:block; }
+
+/* ── RESULT ── */
+.result { display:none; flex-direction:column; gap:20px; }
+.result.show { display:flex; }
+
+/* Score Hero */
+.score-hero {
+  display:flex; align-items:center; gap:24px;
+  padding:24px; background:var(--black); border-radius:16px;
+}
+.score-ring { position:relative; width:88px; height:88px; flex-shrink:0; }
+.score-ring svg { transform:rotate(-90deg); }
+.score-num {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:'DM Serif Display',serif; font-size:1.8rem; color:#fff;
+}
+.score-info { flex:1; }
+.score-verdict { font-family:'DM Serif Display',serif; font-size:1.25rem; color:#fff; margin-bottom:4px; }
+.score-verdict .gold { color:var(--gold-light); }
+.score-verdict .green { color:#7DC953; }
+.score-verdict .amber { color:#F5BA4E; }
+.score-verdict .red { color:#F27070; }
+.score-sub { font-size:0.75rem; color:rgba(255,255,255,0.55); line-height:1.5; }
+.score-badge { margin-top:6px; display:inline-flex; align-items:center; gap:5px; }
+.badge-pill {
+  font-size:10px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
+  padding:3px 9px; border-radius:999px;
+}
+.pill-green { background:rgba(125,201,83,0.15); color:#7DC953; border:1px solid rgba(125,201,83,0.3); }
+.pill-amber { background:rgba(245,186,78,0.15); color:#F5BA4E; border:1px solid rgba(245,186,78,0.3); }
+.pill-red { background:rgba(242,112,112,0.15); color:#F27070; border:1px solid rgba(242,112,112,0.3); }
+
+/* Checklist */
+.checklist { display:flex; flex-direction:column; gap:9px; }
+.check-item { display:flex; align-items:flex-start; gap:11px; font-size:0.8rem; line-height:1.5; padding:10px 13px; background:#FDFCF9; border:1px solid var(--parchment); border-radius:10px; }
+.check-dot { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; flex-shrink:0; margin-top:1px; font-weight:700; }
+.dot-pass { background:var(--green-bg); color:var(--green); border:1px solid rgba(46,107,14,0.25); }
+.dot-warn { background:var(--amber-bg); color:var(--amber); border:1px solid rgba(168,98,0,0.25); }
+.dot-fail { background:var(--red-bg); color:var(--red); border:1px solid rgba(196,26,26,0.25); }
+.check-label { font-weight:600; color:var(--black); }
+.check-note { color:var(--muted); }
+
+/* Subcontractor Match Box */
+.sub-box { border-radius:12px; padding:16px 18px; }
+.sub-box.has-match { background:linear-gradient(135deg,#EBF5E1,#F2F9EB); border:1px solid rgba(46,107,14,0.2); }
+.sub-box.no-match { background:var(--amber-bg); border:1px solid rgba(168,98,0,0.2); }
+.sub-box.orphan { background:#F0F4FF; border:1px solid rgba(80,100,200,0.2); }
+.sub-box-title { font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; }
+.sub-box.has-match .sub-box-title { color:var(--green); }
+.sub-box.no-match .sub-box-title { color:var(--amber); }
+.sub-box.orphan .sub-box-title { color:#5064C8; }
+.sub-item { font-size:0.78rem; margin-bottom:5px; display:flex; gap:8px; }
+.sub-box.has-match .sub-item { color:var(--green); }
+.sub-box.no-match .sub-item { color:var(--amber); }
+.sub-box.orphan .sub-item { color:#5064C8; }
+
+/* Missing / Reco boxes */
+.info-box { border-radius:12px; padding:16px 18px; }
+.info-box.miss { background:var(--red-bg); border:1px solid rgba(196,26,26,0.18); }
+.info-box.reco { background:var(--green-bg); border:1px solid rgba(46,107,14,0.18); }
+.info-box-title { font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; }
+.info-box.miss .info-box-title { color:var(--red); }
+.info-box.reco .info-box-title { color:var(--green); }
+.info-item { font-size:0.78rem; margin-bottom:5px; display:flex; gap:8px; }
+.info-box.miss .info-item { color:var(--red); }
+.info-box.reco .info-item { color:var(--green); }
+
+/* ClickUp CTA */
+.clickup-cta {
+  background:linear-gradient(135deg,#0A0806,#2a1f10);
+  border-radius:14px; padding:18px 20px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  border:1px solid rgba(184,149,42,0.3);
+}
+.clickup-text { flex:1; }
+.clickup-text p { font-size:0.75rem; color:rgba(255,255,255,0.55); line-height:1.5; margin-top:3px; }
+.clickup-text b { font-size:0.85rem; color:#fff; display:block; }
+.clickup-btn {
+  background:var(--gold); color:var(--black); border:none; border-radius:9px;
+  padding:10px 16px; font-family:'DM Sans',sans-serif; font-size:0.75rem;
+  font-weight:700; cursor:pointer; white-space:nowrap; transition:all 0.15s;
+  letter-spacing:0.05em;
+}
+.clickup-btn:hover { background:var(--gold-light); transform:translateY(-1px); }
+
+/* Action Row */
+.action-row { display:flex; gap:10px; }
+.action-btn {
+  flex:1; padding:12px; border-radius:10px; border:1.5px solid var(--parchment);
+  background:#fff; font-family:'DM Sans',sans-serif; font-size:0.75rem;
+  font-weight:600; letter-spacing:0.07em; text-transform:uppercase;
+  cursor:pointer; color:var(--black); transition:all 0.15s;
+}
+.action-btn:hover { background:var(--parchment); }
+
+.reset-btn { background:none; border:none; font-size:0.72rem; color:#C0B8A8; cursor:pointer; text-align:center; text-decoration:underline; font-family:'DM Sans',sans-serif; }
+.reset-btn:hover { color:var(--muted); }
+
+.spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,0.35); border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:8px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* Report meta */
+.report-meta { font-size:0.7rem; color:var(--muted); background:var(--parchment); border-radius:8px; padding:10px 13px; border:1px solid var(--border); line-height:1.7; }
+.report-meta b { color:var(--black); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="hdr-eyebrow">Win Big Bids · Powered by Claude AI</div>
+    <h1>Opportunity <em>Bot</em></h1>
+    <p class="hdr-sub">Drop in an RFP + client profile. Get a match score, subcontractor recommendations,<br>and a ready-to-send ClickUp entry — in seconds.</p>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-stripe"></div>
+    <div class="card-body">
+
+      <!-- INPUTS -->
+      <div id="inputs">
+
+        <!-- CONTRACTOR ID -->
+        <div>
+          <div class="sec-label">Step 0 — Your ID</div>
+          <input class="id-field" type="text" id="contractor-id" placeholder="Enter your Client ID or Contractor ID (e.g. WBB-0042)">
+        </div>
+
+        <!-- RFP -->
+        <div>
+          <div class="sec-label">Step 1 — RFP / Bid Opportunity</div>
+          <div class="upload-zone" id="rfp-zone">
+            <input type="file" id="rfp-file" accept=".pdf,.doc,.docx,.txt">
+            <div class="upload-icon">📄</div>
+            <div class="upload-label">Upload RFP</div>
+            <div class="upload-sub">PDF, Word, TXT — or <b>paste below</b></div>
+            <div class="file-name" id="rfp-filename"></div>
+          </div>
+          <div class="or-row"><div class="or-line"></div><div class="or-text">OR PASTE</div><div class="or-line"></div></div>
+          <textarea class="paste-area" id="rfp-text" placeholder="Paste the full RFP or bid description here..."></textarea>
+        </div>
+
+        <!-- CLIENT PROFILE -->
+        <div>
+          <div class="sec-label">Step 2 — Client Profile / Capability Statement</div>
+          <div class="upload-zone" id="profile-zone">
+            <input type="file" id="profile-file" accept=".pdf,.doc,.docx,.txt">
+            <div class="upload-icon">👤</div>
+            <div class="upload-label">Upload Client Profile</div>
+            <div class="upload-sub">PDF, Word, TXT — or <b>paste below</b></div>
+            <div class="file-name" id="profile-filename"></div>
+          </div>
+          <div class="or-row"><div class="or-line"></div><div class="or-text">OR PASTE</div><div class="or-line"></div></div>
+          <textarea class="paste-area" id="profile-text" placeholder="Paste the client capability statement, NAICS codes, past performance, certifications..."></textarea>
+        </div>
+
+        <!-- REGISTRY NOTE -->
+        <div class="registry-info">
+          <b>How matching works:</b> The bot analyzes the RFP against the client's profile across NAICS codes, geography, certifications, past performance, and team capacity. It will flag if this qualifies as an <b>Orphan opportunity</b> (client match &lt;30% but subcontractor registry could fill the gap) and recommend the profiles needed to complete the team.
+        </div>
+
+        <div class="error-box" id="error-box"></div>
+
+        <button class="analyze-btn" id="analyze-btn" onclick="runAnalysis()">Analyze Match →</button>
+
+      </div>
+
+      <!-- RESULT -->
+      <div class="result" id="result">
+
+        <div class="score-hero">
+          <div class="score-ring">
+            <svg width="88" height="88" viewBox="0 0 88 88">
+              <circle cx="44" cy="44" r="37" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+              <circle id="score-arc" cx="44" cy="44" r="37" fill="none" stroke="#B8952A" stroke-width="8"
+                stroke-linecap="round" stroke-dasharray="232.5" stroke-dashoffset="232.5"/>
+            </svg>
+            <div class="score-num" id="score-num">--</div>
+          </div>
+          <div class="score-info">
+            <div class="score-verdict" id="score-verdict"></div>
+            <div class="score-sub" id="score-summary"></div>
+            <div class="score-badge" id="score-badge"></div>
+          </div>
+        </div>
+
+        <!-- Report Meta -->
+        <div class="report-meta" id="report-meta"></div>
+
+        <!-- Breakdown -->
+        <div>
+          <div class="sec-label">Match Breakdown</div>
+          <div class="checklist" id="checklist"></div>
+        </div>
+
+        <!-- Subcontractor Box -->
+        <div id="sub-section"></div>
+
+        <!-- Missing -->
+        <div class="info-box miss" id="missing-box" style="display:none">
+          <div class="info-box-title">⚠ What's Missing</div>
+          <div id="missing-list"></div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="info-box reco" id="reco-box" style="display:none">
+          <div class="info-box-title">✓ Recommendations</div>
+          <div id="reco-list"></div>
+        </div>
+
+        <!-- ClickUp CTA -->
+        <div class="clickup-cta" id="clickup-cta">
+          <div class="clickup-text">
+            <b id="clickup-title">Ready to enter into ClickUp?</b>
+            <p id="clickup-sub">The bot has prepared the naming convention and entry details for this opportunity.</p>
+          </div>
+          <button class="clickup-btn" onclick="enterIntoClickUp()">+ Enter into ClickUp</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="action-row">
+          <button class="action-btn" onclick="copyReport()">📋 Copy Full Report</button>
+          <button class="action-btn" onclick="downloadReport()">⬇ Download Report</button>
+        </div>
+        <button class="reset-btn" onclick="resetBot()">← Analyze another opportunity</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────
+const API_KEY = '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';
+
+let rfpContent = '';
+let profileContent = '';
+let lastResult = null;
+let lastRfpText = '';
+let lastProfileText = '';
+let lastContractorId = '';
+
+// ── FILE ZONES ───────────────────────────────────────────────────────
+function setupFileZone(inputId, zoneId, filenameId, isRfp) {
+  const input = document.getElementById(inputId);
+  const zone = document.getElementById(zoneId);
+  const filename = document.getElementById(filenameId);
+
+  input.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    filename.textContent = '📎 ' + file.name;
+    zone.classList.add('has-file');
+    const text = await readFile(file);
+    if (isRfp) rfpContent = text; else profileContent = text;
+  });
+
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragging'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragging'));
+  zone.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    zone.classList.remove('dragging');
+    const file = e.dataTransfer.files[0];
+    if (!file) return;
+    filename.textContent = '📎 ' + file.name;
+    zone.classList.add('has-file');
+    const text = await readFile(file);
+    if (isRfp) rfpContent = text; else profileContent = text;
+  });
+}
+
+function readFile(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target.result);
+    reader.readAsText(file);
+  });
+}
+
+setupFileZone('rfp-file', 'rfp-zone', 'rfp-filename', true);
+setupFileZone('profile-file', 'profile-zone', 'profile-filename', false);
+
+// ── MAIN ANALYSIS ────────────────────────────────────────────────────
+async function runAnalysis() {
+  const rfpText = rfpContent || document.getElementById('rfp-text').value.trim();
+  const profileText = profileContent || document.getElementById('profile-text').value.trim();
+  const contractorId = document.getElementById('contractor-id').value.trim();
+
+  const errorBox = document.getElementById('error-box');
+  errorBox.classList.remove('show');
+
+  if (!contractorId) { showError('Please enter your Client ID or Contractor ID before analyzing.'); return; }
+  if (!rfpText) { showError('Please upload or paste the RFP / bid opportunity.'); return; }
+  if (!profileText) { showError('Please upload or paste the client profile or capability statement.'); return; }
+  if (API_KEY === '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') { showError('API key not set. Add your Claude API key to the HTML file.'); return; }
+
+  lastRfpText = rfpText;
+  lastProfileText = profileText;
+  lastContractorId = contractorId;
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.innerHTML = '<span class="spinner"></span>Analyzing opportunity...';
+
+  const now = new Date();
+  const timestamp = now.toLocaleString('en-US', { dateStyle:'medium', timeStyle:'short' });
+
+  const prompt = `You are the Opportunity Bot for Win Big Bids — a government contracting consultancy that helps small businesses win federal and state bids.
+
+Your job: analyze whether a client can win this specific bid opportunity, alone or with help from a subcontractor team.
+
+CONTRACTOR ID SUBMITTING THIS ANALYSIS: ${contractorId}
+TIMESTAMP: ${timestamp}
+
+RFP / OPPORTUNITY:
+${rfpText.substring(0, 3500)}
+
+CLIENT PROFILE / CAPABILITY STATEMENT:
+${profileText.substring(0, 3500)}
+
+SYSTEM RULES:
+- If the client score is BELOW 30% on their own, this is an "ORPHAN" — meaning the client doesn't qualify alone, but if subcontractors can fill the gap, Win Big Bids (ETNO/Wilmington Resources as prime) should take the lead. Mark orphan: true.
+- If the score is 30–49%, this is "Weak Match" — client may qualify but needs subcontractor team help.
+- If the score is 50–69%, "Partial Match" — solid core, some gaps.
+- If the score is 70–84%, "Good Match" — client is competitive.
+- If the score is 85–100%, "Strong Match" — go for it.
+- Always suggest 1–3 subcontractor profile types from the registry if gaps exist (use generic profile labels, not real names, e.g. "Licensed HVAC Contractor – VA/MD", "SBA 8(a) Certified IT Firm").
+- Always generate a ClickUp task name using the naming convention: STATE-CITY-NAICS-[SHORT DESCRIPTION] (e.g. DE-WILM-236220-HVAC-RENOVATION).
+- Always provide the task details fields for ClickUp entry.
+
+Return ONLY valid JSON — no markdown, no backticks, no explanation:
+
+{
+  "score": <number 0-100>,
+  "verdict": "<Strong Match|Good Match|Partial Match|Weak Match|Not a Match>",
+  "orphan": <true|false>,
+  "summary": "<2–3 sentence summary of overall fit>",
+  "opportunity_name": "<short name for this opportunity>",
+  "clickup_task_name": "<STATE-CITY-NAICS-DESCRIPTION format>",
+  "clickup_fields": {
+    "due_date": "<estimated submission deadline or 'Not specified'>",
+    "agency": "<issuing agency or 'Not specified'>",
+    "naics": "<primary NAICS code>",
+    "set_aside": "<set-aside type or 'None'>",
+    "contract_value": "<estimated value or 'Not specified'>",
+    "location": "<place of performance>"
+  },
+  "breakdown": [
+    {"label": "NAICS / Industry Match", "status": "<pass|warn|fail>", "note": "<short note>"},
+    {"label": "Geography / Place of Performance", "status": "<pass|warn|fail>", "note": "<short note>"},
+    {"label": "Certifications & Set-Asides", "status": "<pass|warn|fail>", "note": "<short note>"},
+    {"label": "Past Performance", "status": "<pass|warn|fail>", "note": "<short note>"},
+    {"label": "Deadline Viability (7-day rule)", "status": "<pass|warn|fail>", "note": "<short note>"},
+    {"label": "Team Capacity", "status": "<pass|warn|fail>", "note": "<short note>"}
+  ],
+  "subcontractor_matches": [
+    {"profile": "<profile type needed>", "reason": "<why this profile fills the gap>"}
+  ],
+  "missing": ["<specific gap that hurts the bid>"],
+  "recommendations": ["<specific action to take to improve the bid>"]
+}`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'API error ' + response.status);
+    }
+
+    const data = await response.json();
+    const raw = data.content[0].text.trim();
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    result._timestamp = timestamp;
+    result._contractorId = contractorId;
+    lastResult = result;
+    displayResult(result);
+
+  } catch (err) {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.innerHTML = 'Analyze Match →';
+    showError('Error: ' + err.message);
+  }
+}
+
+// ── DISPLAY ───────────────────────────────────────────────────────────
+function displayResult(r) {
+  const circumference = 232.5;
+  const offset = circumference - (r.score / 100) * circumference;
+  const arc = document.getElementById('score-arc');
+  const color = r.score >= 70 ? '#7DC953' : r.score >= 45 ? '#F5BA4E' : '#F27070';
+  arc.style.stroke = color;
+  setTimeout(() => { arc.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(0.4,0,0.2,1)'; arc.style.strokeDashoffset = offset; }, 100);
+
+  // Count-up
+  let cur = 0;
+  const numEl = document.getElementById('score-num');
+  const iv = setInterval(() => { cur = Math.min(cur + 2, r.score); numEl.textContent = cur; if (cur >= r.score) clearInterval(iv); }, 18);
+
+  // Verdict
+  const colorClass = r.score >= 70 ? 'green' : r.score >= 45 ? 'amber' : 'red';
+  document.getElementById('score-verdict').innerHTML = `<span class="${colorClass}">${r.verdict}</span>`;
+  document.getElementById('score-summary').textContent = r.summary;
+
+  // Badge
+  const badgeEl = document.getElementById('score-badge');
+  if (r.orphan) {
+    badgeEl.innerHTML = `<span class="badge-pill pill-amber">⚡ Orphan Opportunity</span>`;
+  } else if (r.score >= 70) {
+    badgeEl.innerHTML = `<span class="badge-pill pill-green">✓ Pursue This Bid</span>`;
+  } else if (r.score >= 45) {
+    badgeEl.innerHTML = `<span class="badge-pill pill-amber">△ Pursue with Team</span>`;
+  } else {
+    badgeEl.innerHTML = `<span class="badge-pill pill-red">✗ Not Recommended</span>`;
+  }
+
+  // Report meta
+  const cf = r.clickup_fields || {};
+  document.getElementById('report-meta').innerHTML =
+    `<b>Report ID:</b> ${r._contractorId} · ${r._timestamp}<br>` +
+    `<b>Opportunity:</b> ${r.opportunity_name || '—'} &nbsp;|&nbsp; ` +
+    `<b>Agency:</b> ${cf.agency || '—'} &nbsp;|&nbsp; ` +
+    `<b>NAICS:</b> ${cf.naics || '—'} &nbsp;|&nbsp; ` +
+    `<b>Value:</b> ${cf.contract_value || '—'} &nbsp;|&nbsp; ` +
+    `<b>Deadline:</b> ${cf.due_date || '—'}`;
+
+  // Checklist
+  const cl = document.getElementById('checklist');
+  cl.innerHTML = '';
+  (r.breakdown || []).forEach(item => {
+    const dc = item.status === 'pass' ? 'dot-pass' : item.status === 'warn' ? 'dot-warn' : 'dot-fail';
+    const ic = item.status === 'pass' ? '✓' : item.status === 'warn' ? '△' : '✗';
+    cl.innerHTML += `<div class="check-item">
+      <div class="check-dot ${dc}">${ic}</div>
+      <div><span class="check-label">${item.label}</span> — <span class="check-note">${item.note}</span></div>
+    </div>`;
+  });
+
+  // Subcontractor recommendations
+  const subSection = document.getElementById('sub-section');
+  if (r.subcontractor_matches && r.subcontractor_matches.length) {
+    const boxClass = r.orphan ? 'orphan' : r.score >= 70 ? 'has-match' : 'no-match';
+    const titleText = r.orphan
+      ? '⚡ Orphan — Win Big Bids Takes the Lead'
+      : r.score >= 70
+      ? '🤝 Subcontractor Profiles to Strengthen the Bid'
+      : '🔍 Subcontractor Profiles Needed to Qualify';
+
+    let items = r.subcontractor_matches.map(s =>
+      `<div class="sub-item"><span>→</span><span><b>${s.profile}</b> — ${s.reason}</span></div>`
+    ).join('');
+
+    if (r.orphan) {
+      items += `<div class="sub-item" style="margin-top:8px;font-style:italic;opacity:0.8"><span></span><span>ETNO / Wilmington Resources will act as prime. Client is flagged as an Orphan in the registry.</span></div>`;
+    }
+
+    subSection.innerHTML = `<div class="sec-label">Subcontractor Registry</div><div class="sub-box ${boxClass}"><div class="sub-box-title">${titleText}</div>${items}</div>`;
+  } else {
+    subSection.innerHTML = '';
+  }
+
+  // Missing
+  if (r.missing && r.missing.length) {
+    document.getElementById('missing-box').style.display = 'block';
+    document.getElementById('missing-list').innerHTML = r.missing.map(m => `<div class="info-item"><span>→</span><span>${m}</span></div>`).join('');
+  }
+
+  // Reco
+  if (r.recommendations && r.recommendations.length) {
+    document.getElementById('reco-box').style.display = 'block';
+    document.getElementById('reco-list').innerHTML = r.recommendations.map(rec => `<div class="info-item"><span>✓</span><span>${rec}</span></div>`).join('');
+  }
+
+  // ClickUp CTA
+  const taskName = r.clickup_task_name || 'NEW-OPPORTUNITY';
+  document.getElementById('clickup-title').textContent = `Task: ${taskName}`;
+  document.getElementById('clickup-sub').textContent =
+    `Set-aside: ${(r.clickup_fields||{}).set_aside||'None'} · Location: ${(r.clickup_fields||{}).location||'TBD'} · Deadline: ${(r.clickup_fields||{}).due_date||'Check RFP'}`;
+
+  // Show result
+  document.getElementById('inputs').style.display = 'none';
+  document.getElementById('result').classList.add('show');
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = false;
+  btn.classList.remove('loading');
+  btn.innerHTML = 'Analyze Match →';
+}
+
+// ── UTILITIES ──────────────────────────────────────────────────────────
+function showError(msg) {
+  const eb = document.getElementById('error-box');
+  eb.textContent = msg;
+  eb.classList.add('show');
+}
+
+function resetBot() {
+  document.getElementById('inputs').style.display = 'block';
+  document.getElementById('result').classList.remove('show');
+  ['rfp-text','profile-text'].forEach(id => document.getElementById(id).value = '');
+  ['rfp-filename','profile-filename'].forEach(id => document.getElementById(id).textContent = '');
+  ['rfp-zone','profile-zone'].forEach(id => document.getElementById(id).classList.remove('has-file'));
+  ['missing-box','reco-box'].forEach(id => { document.getElementById(id).style.display='none'; document.getElementById(id==='missing-box'?'missing-list':'reco-list').innerHTML=''; });
+  document.getElementById('error-box').classList.remove('show');
+  document.getElementById('sub-section').innerHTML = '';
+  rfpContent = ''; profileContent = '';
+  const arc = document.getElementById('score-arc');
+  arc.style.transition = 'none'; arc.style.strokeDashoffset = '232.5';
+  document.getElementById('score-num').textContent = '--';
+}
+
+function enterIntoClickUp() {
+  window.open('https://forms.clickup.com/90161585782/f/2kz0t7kp-27176/AD9W1FOK08TC08F7EP', '_blank');
+}
+
+function buildReportText() {
+  if (!lastResult) return '';
+  const r = lastResult;
+  const cf = r.clickup_fields || {};
+  const subs = (r.subcontractor_matches||[]).map(s => `  → ${s.profile}: ${s.reason}`).join('\n');
+  const miss = (r.missing||[]).map(m => `  → ${m}`).join('\n');
+  const recos = (r.recommendations||[]).map(rec => `  ✓ ${rec}`).join('\n');
+  const breakdown = (r.breakdown||[]).map(b => `  [${b.status.toUpperCase()}] ${b.label}: ${b.note}`).join('\n');
+
+  return `WIN BIG BIDS — OPPORTUNITY BOT REPORT
+${'═'.repeat(50)}
+Submitted by: ${r._contractorId}
+Date/Time:    ${r._timestamp}
+Orphan:       ${r.orphan ? 'YES — Win Big Bids leads as prime' : 'No'}
+
+OPPORTUNITY: ${r.opportunity_name || '—'}
+ClickUp Task: ${r.clickup_task_name || '—'}
+Agency:       ${cf.agency || '—'}
+NAICS:        ${cf.naics || '—'}
+Set-Aside:    ${cf.set_aside || 'None'}
+Value:        ${cf.contract_value || '—'}
+Deadline:     ${cf.due_date || '—'}
+Location:     ${cf.location || '—'}
+
+SCORE: ${r.score}/100 — ${r.verdict}
+${r.summary}
+
+MATCH BREAKDOWN:
+${breakdown}
+${subs ? '\nSUBCONTRACTOR PROFILES NEEDED:\n' + subs : ''}
+${miss ? '\nWHAT IS MISSING:\n' + miss : ''}
+${recos ? '\nRECOMMENDATIONS:\n' + recos : ''}
+${'═'.repeat(50)}
+Generated by Win Big Bids Opportunity Bot`;
+}
+
+function copyReport() {
+  const text = buildReportText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = '📋 Copy Full Report', 2500);
+  });
+}
+
+function downloadReport() {
+  const text = buildReportText();
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `OpportunityReport_${lastContractorId}_${Date.now()}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
